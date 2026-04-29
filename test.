@@ -1,0 +1,49 @@
+#include <stdio.h>
+#include <math.h>
+#include <unistd.h>
+#include <pulse/simple.h>
+
+int main() {
+    pa_sample_spec ss = {
+        .format = PA_SAMPLE_FLOAT32LE,
+        .rate = 44100,
+        .channels = 1
+    };
+    
+    // Для системного звука замени NULL на имя монитора
+    const char *device = NULL;  // Микрофон по умолчанию
+    
+    pa_simple *pa = pa_simple_new(NULL, "test", PA_STREAM_RECORD,
+                                   device, "test", &ss, NULL, NULL, NULL);
+    
+    if (!pa) {
+        printf("Ошибка подключения к PulseAudio!\n");
+        return 1;
+    }
+    
+    float buffer[256];
+    printf("Захват звука... Нажми Ctrl+C для выхода.\n\n");
+    
+    for (int i = 0; i < 100; i++) {
+        pa_simple_read(pa, buffer, sizeof(buffer), NULL);
+        
+        float max_amp = 0;
+        for (int j = 0; j < 256; j++) {
+            float abs_val = fabsf(buffer[j]);
+            if (abs_val > max_amp) max_amp = abs_val;
+        }
+        
+        int bars = (int)(max_amp * 40);
+        printf("\r[");
+        for (int b = 0; b < bars; b++) printf("=");
+        for (int b = bars; b < 40; b++) printf(" ");
+        printf("] %.2f", max_amp);
+        fflush(stdout);
+        
+        usleep(20000);
+    }
+    
+    pa_simple_free(pa);
+    printf("\nГотово!\n");
+    return 0;
+}
