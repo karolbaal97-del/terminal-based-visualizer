@@ -1,4 +1,3 @@
-Отличный короткий README! Вот финальная версия — убрал лишнее, но оставил все нужное:
 
 ```markdown
 # Bluetooth Sound Visualizer
